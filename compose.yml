@@ -1,0 +1,58 @@
+services:
+
+  ollama:
+    build:
+      context: .
+      args:
+        OLLAMA_VERSION: 0.33.2
+    image: turicas/ollama-local:0.33.2
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    devices:
+      - "/dev/dri:/dev/dri"
+    volumes:
+      - ./data/ollama/:/root/.ollama
+      - ./models/:/models/modelfiles:ro
+      - ./data/drafts/:/models/drafts:ro
+    environment:
+      GGML_VK_VISIBLE_DEVICES: "0"
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_IGPU_ENABLE: "1"
+      OLLAMA_KEEP_ALIVE: "30m"
+      OLLAMA_KV_CACHE_TYPE: "q8_0"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_VULKAN: "1"
+
+      # Appended by the llama-server wrapper (Dockerfile) to every model run. `-t 4 --poll 0` means no 8-thread
+      # spin-wait while the GPU does the work (measured: desktop stays responsive, same tok/s).
+      LLAMA_SERVER_EXTRA_ARGS: "-t 4 --poll 0"
+
+      # Image token budget for Gemma 4 only (its encoder maximum; levels are 70/140/280/560/1120, default 280).
+      # Measured on archive scans: 280 misreads names and fabricates rows, 1120 reads them; +7 s per image. Gemma 4
+      # models need PARAMETER num_batch >= this (see create-models.sh).
+      LLAMA_SERVER_GEMMA4_IMAGE_TOKENS: "1120"
+
+      # Read by llama-server itself. Default speculative decoding for models without MTP: measured 2x on copy/edit of
+      # code, zero cost when nothing matches. Models with MTP get "--spec-type draft-mtp" from ollama (command line
+      # wins over env).
+      LLAMA_ARG_SPEC_TYPE: "ngram-mod"
+
+  # Optional chat UI: docker compose --profile ui up -d
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    profiles: ["ui"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - ./data/open-webui/:/app/backend/data
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      ENABLE_OLLAMA_API: "true"
+      ENABLE_WEBSOCKET_SUPPORT: "false"
+    depends_on:
+      - ollama

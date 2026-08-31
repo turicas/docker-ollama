@@ -1,0 +1,31 @@
+#!/bin/bash
+# Installed at /usr/lib/ollama/llama-server (the real binary is renamed to llama-server.real). For every invocation
+# that serves a model (has --model) it appends:
+# - `LLAMA_SERVER_EXTRA_ARGS`: global flags, any model
+# - `LLAMA_SERVER_GEMMA4_IMAGE_TOKENS`: image token budget, only when the --mmproj file is a Gemma 4 projector (other
+#    vision models keep their own limits).
+# Discovery calls ("--list-devices") pass through untouched. For repeated flags llama.cpp uses the last value, so what
+# is appended here overrides what ollama passed. exec keeps the PID that ollama monitors.
+
+real="$(dirname "$(readlink -f "$0")")/llama-server.real"
+extra=()
+serving=0
+mmproj=""
+prev=""
+for arg in "$@"; do
+    [[ $prev == --mmproj ]] && mmproj=$arg
+    [[ $arg == --model || $arg == -m ]] && serving=1
+    prev=$arg
+done
+
+if (( serving )); then
+    if [[ -n ${LLAMA_SERVER_EXTRA_ARGS:-} ]]; then
+        read -r -a extra <<< "$LLAMA_SERVER_EXTRA_ARGS"
+    fi
+    if [[ -n ${LLAMA_SERVER_GEMMA4_IMAGE_TOKENS:-} && -n $mmproj && -r $mmproj ]] \
+        && head -c 65536 "$mmproj" | grep -aq 'gemma4'; then
+        extra+=(--image-min-tokens "$LLAMA_SERVER_GEMMA4_IMAGE_TOKENS"
+                --image-max-tokens "$LLAMA_SERVER_GEMMA4_IMAGE_TOKENS")
+    fi
+fi
+exec "$real" "$@" "${extra[@]}"
