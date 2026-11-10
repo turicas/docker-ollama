@@ -85,4 +85,20 @@ create_model \
   --draft-tokens 3
 docker compose exec -T ollama ollama rm "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q8_0" # Remove the remote tag
 
+
+# MODEL: Maritaca S5-nano: arch qwen35 (4.3B, hybrid SSM/attention, vision, 256k, Apache-2.0), embedded MTP
+# (nextn_predict_layers=1). presence_penalty 1.5 is recommended by the model card and absent from generation_config.
+# Only 8/32 layers are full attention: KV q8_0 ~20 KB/token (~5 GB at 256k), long context is cheap in memory.
+s5_nano="hf.co/maritaca-ai/S5-nano-GGUF:Q8_0"
+for ctx in 32 64 128 256; do
+  create_model \
+    "s5-nano:4b-q8-${ctx}k" \
+    "$s5_nano" \
+    --ctx $(( ctx * 1024 )) \
+    --draft-tokens 3 \
+    --param presence_penalty=1.5
+done
+docker compose exec -T ollama ollama rm "$s5_nano" # Remove the remote tag
+
+
 docker compose exec -T ollama ollama list
