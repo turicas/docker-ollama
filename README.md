@@ -57,7 +57,7 @@ Naming: `family:size-qX-Yk`.
 | Unsloth gemma-4-12B-it-qat `UD-Q4_K_XL` (6.9 GB) and `Q8_0` (12 GB) | `gemma4:12b-q4-32k`, `-q4-128k`, `-q8-32k` | text, vision, audio | MTP draft n=3, image budget 1120, `num_batch` 1120 |
 | Unsloth Qwen3.8-27B `UD-Q3_K_XL` (13.1 GB) and `UD-Q4_K_XL` (18 GB) | `qwen3.8:27b-q3-32k`, `-q4-32k` | text, vision | embedded MTP (auto), thinking on by default |
 | LiquidAI LFM2.5-8B-A1B `Q5_K_M` (6 GB) | `lfm2.5:8b-a1b-q5-32k` | text | MoE 1B active, no MTP: ngram-mod |
-| Ornith AI Ornith-1.5-9B `Q8_0` (10 GB) | `ornith:1.5-9b-q8-32k` | text, vision | Qwen3.5-9B fine-tune, embedded MTP (auto) |
+| Ornith AI Ornith-1.5-9B `Q8_0` (10 GB) | `ornith1.5:9b-q8-32k` | text, vision | Qwen3.5-9B fine-tune, embedded MTP (auto) |
 
 
 ### Benchmarks (gemma4:12b on this machine)
