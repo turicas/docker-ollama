@@ -3,9 +3,7 @@ services:
   ollama:
     build:
       context: .
-      args:
-        OLLAMA_VERSION: 0.33.3
-    image: turicas/ollama-local:0.33.3
+    image: turicas/ollama-local:latest
     container_name: ollama
     restart: unless-stopped
     ports:
