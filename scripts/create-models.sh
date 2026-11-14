@@ -11,9 +11,9 @@
 
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-OLLAMA="/usr/bin/ollama"
-MODELFILES_PATH="/models"
 CREATE_MODEL_SH="/root/scripts/create-model.sh"
+DRAFTS_PATH="/models/drafts"
+OLLAMA="/usr/bin/ollama"
 
 create_model() { $CREATE_MODEL_SH "$@"; }
 
@@ -24,12 +24,12 @@ create_model() { $CREATE_MODEL_SH "$@"; }
 # 128k: ~25 min to fill at ~85 tok/s prefill, decode ~14 tok/s when full.
 gemma4_12b="hf.co/unsloth/gemma-4-12B-it-qat-GGUF:UD-Q4_K_XL"
 gemma4_12b_draft="mtp-gemma-4-12B-it.gguf"
-if [[ ! -f data/drafts/$gemma4_12b_draft ]]; then
-    echo "== downloading data/drafts/$gemma4_12b_draft"
-    mkdir -p data/drafts
-    downloadFilename="data/drafts/$gemma4_12b_draft"
+if [[ ! -f ${DRAFTS_PATH}/$gemma4_12b_draft ]]; then
+    echo "== downloading ${DRAFTS_PATH}/$gemma4_12b_draft"
+    mkdir -p "$DRAFTS_PATH"
+    downloadFilename="${DRAFTS_PATH}/$gemma4_12b_draft"
     draftUrl="https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/main/$gemma4_12b_draft"
-    wget -O "$downloadFilename" "$draftUrl" || { rm -f "$downloadFilename"; exit 1; }
+    wget --timeout=30 --tries=3 -O "$downloadFilename" "$draftUrl" || { rm -f "$downloadFilename"; exit 1; }
 fi
 create_model \
   gemma4:12b-q4-32k \
