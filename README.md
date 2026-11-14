@@ -20,8 +20,9 @@ Layout:
   that appends global flags (`LLAMA_SERVER_EXTRA_ARGS`) and the Gemma 4 image budget
   (`LLAMA_SERVER_GEMMA4_IMAGE_TOKENS`, applied only when the `--mmproj` is a Gemma 4 projector).
 - `compose.yml`: `ollama` (built from the Dockerfile) and the optional `open-webui` (`--profile ui`).
-- `scripts/create-model.sh`: generic variant creator; writes Modelfiles to `models/`. Must be run on the host machine
-  (outside container).
+- `scripts/create-model.sh`: generic variant creator (context, batch, MTP drafter, explicit
+  `--renderer`/`--parser` for template options ollama does not auto-detect, extra params); writes Modelfiles to
+  `models/`. Must be run on the host machine (outside container).
 - `scripts/create-models.sh`: the concrete variants and aliases. Re-run whenever it changes. Must be run on the host
   machine (outside container).
 - `scripts/test-contexts.sh`: probes a model at increasing `num_ctx`. Must be run on the host machine (outside
@@ -58,6 +59,7 @@ Naming: `family:size-qX-Yk`.
 | Unsloth Qwen3.8-27B `UD-Q3_K_XL` (13.1 GB) and `UD-Q4_K_XL` (18 GB) | `qwen3.8:27b-q3-32k`, `-q4-32k` | text, vision | embedded MTP (auto), thinking on by default |
 | LiquidAI LFM2.5-8B-A1B `Q5_K_M` (6 GB) | `lfm2.5:8b-a1b-q5-32k` | text | MoE 1B active, no MTP: ngram-mod |
 | Ornith AI Ornith-1.5-9B `Q8_0` (10 GB) | `ornith1.5:9b-q8-32k` | text, vision | Qwen3.5-9B fine-tune, embedded MTP (auto) |
+| Maritaca AI S5-nano `Q8_0` (4.6 GB + 0.7 GB mmproj) | `s5-nano:4b-q8-32k`, `-64k`, `-128k`, `-256k` | text, vision | hybrid SSM/attention, 256k native context, embedded MTP (auto), explicit `qwen3.5` renderer/parser (see `--renderer`/`--parser` in `scripts/create-model.sh`), `presence_penalty` 1.5 |
 
 
 ### Benchmarks (gemma4:12b on this machine)
@@ -82,6 +84,7 @@ You may run the `test-contexts.sh` script to check which context sizes your mach
 ./scripts/test-contexts.sh "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q8_0" --ctx 4096,8192,16384,32768,65536,131072
 ./scripts/test-contexts.sh "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q3_K_XL" --ctx 4096,8192,16384,32768,65536,131072
 ./scripts/test-contexts.sh "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL" --ctx 4096,8192,16384,32768,65536,131072
+./scripts/test-contexts.sh "hf.co/maritaca-ai/S5-nano-GGUF:Q8_0" --ctx 4096,8192,16384,32768,65536,131072,262144
 ```
 
 
