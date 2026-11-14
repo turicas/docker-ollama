@@ -40,15 +40,21 @@ Layout:
 mkdir -p ~/software
 git clone git@github.com:turicas/docker-ollama.git ~/software/ollama
 cd ~/software/ollama
-docker compose build ollama
-docker compose up -d ollama
+make build # Or `docker compose build ollama`
+make start # Or `docker compose up -d ollama`
 ./scripts/create-models.sh          # Downloads the models/drafter and creates variants. WARN: see note before running!
-docker compose --profile ui up -d   # Optional: Open WebUI on http://127.0.0.1:3000
+COMPOSE_PROFILES=ui make start      # Optional: Open WebUI on http://127.0.0.1:3000
+                                    # Or `docker compose --profile ui up -d`
 ```
 
 > **Note**: you may not want all the models to be downloaded/created or choose different quantizations or context
 > sizes. Read `scripts/create-models.sh` and `scripts/test-contexts.sh` (more details below) to define the ones you'd
 > like - just comment the ones you don't want to download/setup.
+
+Run `make` or `make help` to list the available commands. Use `make logs` to follow logs, `make status` to check
+containers and `make bash` to open a shell in the running ollama container. `make restart` recreates containers to
+apply image and `compose.yml` changes; use `COMPOSE_PROFILES=ui make restart` to recreate Open WebUI too.
+`make stop` also removes the optional Open WebUI container, but keeps all data under `data/`.
 
 
 ## Models
