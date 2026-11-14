@@ -11,9 +11,11 @@ services:
     devices:
       - "/dev/dri:/dev/dri"
     volumes:
-      - ./data/ollama/:/root/.ollama
-      - ./models/:/models/modelfiles:ro
-      - ./data/drafts/:/models/drafts:ro
+      - ./data/ollama/:/root/.ollama:rw
+      - ./models/:/models/modelfiles:rw
+      - ./data/drafts/:/models/drafts:rw
+      - ./scripts/:/root/scripts:ro
+    working_dir: /root
     environment:
       GGML_VK_VISIBLE_DEVICES: "0"
       OLLAMA_FLASH_ATTENTION: "1"
