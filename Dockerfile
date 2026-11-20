@@ -6,7 +6,7 @@ FROM ollama/ollama:${OLLAMA_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt update \
   && apt upgrade -y \
-  && apt install --no-install-recommends -y wget \
+  && apt install --no-install-recommends -y mesa-vulkan-drivers wget \
   && apt purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
   && apt clean \
   && rm -rf /var/lib/apt/lists/*
