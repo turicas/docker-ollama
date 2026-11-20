@@ -95,17 +95,24 @@ $OLLAMA rm "hf.co/ornith-ai/Ornith-1.5-9B-GGUF:Q8_0" # Remove the remote tag
 # leaks into the response (with a literal </think>). The GGUF template is the stock Qwen3.5 one.
 # presence_penalty 1.5 is recommended by the model card and absent from generation_config.
 # Only 8/32 layers are full attention: KV q8_0 ~20 KB/token (~2.5 GB at 128k), long context is cheap in memory.
-s5_nano="hf.co/maritaca-ai/S5-nano-GGUF:Q8_0"
-for ctx in 32 64 128 256; do
-  create_model \
-    "s5-nano:4b-q8-${ctx}k" \
-    "$s5_nano" \
-    --ctx $(( ctx * 1024 )) \
-    --draft-tokens 3 \
-    --renderer qwen3.5 \
-    --parser qwen3.5 \
-    --param presence_penalty=1.5
+quants="Q8_0 Q4_K_M"
+for quant in $quants; do
+  s5nanoUrl="hf.co/maritaca-ai/S5-nano-GGUF:${quant}"
+  for ctx in 32 64 128 256; do
+    quantSlug=$(echo ${quant%%_*} | tr A-Z a-z)
+    create_model \
+      "s5-nano:4b-${quantSlug}-${ctx}k" \
+      "$s5nanoUrl" \
+      --ctx $(( ctx * 1024 )) \
+      --draft-tokens 3 \
+      --renderer qwen3.5 \
+      --parser qwen3.5 \
+      --param presence_penalty=1.5
+  done
 done
-$OLLAMA rm "$s5_nano" # Remove the remote tag
+for quant in $quants; do
+  s5nanoUrl="hf.co/maritaca-ai/S5-nano-GGUF:${quant}"
+  $OLLAMA rm "$s5nanoUrl" # Remove the remote tag
+done
 
 $OLLAMA list
