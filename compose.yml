@@ -11,13 +11,15 @@ services:
     devices:
       - "/dev/dri:/dev/dri"
     volumes:
+      - ./data/bash/:/root/.bash-history:rw
+      - ./data/drafts/:/models/drafts:rw
       - ./data/ollama/:/root/.ollama:rw
       - ./models/:/models/modelfiles:rw
-      - ./data/drafts/:/models/drafts:rw
       - ./scripts/:/root/scripts:ro
     working_dir: /root
     environment:
       GGML_VK_VISIBLE_DEVICES: "0"
+      HISTFILE: "/root/.bash-history/history"
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_IGPU_ENABLE: "1"
       OLLAMA_KEEP_ALIVE: "30m"
